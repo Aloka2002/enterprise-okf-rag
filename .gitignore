@@ -9,6 +9,7 @@ __pycache__/
 
 # Local Vector DB & Large Raw PDFs
 data/qdrant_db/
+data/cache/
 data/raw_pdfs/finance/*.pdf
 !data/raw_pdfs/finance/sample_report.pdf
 
