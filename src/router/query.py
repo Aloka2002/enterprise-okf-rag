@@ -7,11 +7,26 @@ from typing import List, Tuple
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from qdrant_client.models import FieldCondition, Filter, MatchValue
+from qdrant_client.models import (
+    FieldCondition,
+    Filter,
+    Fusion,
+    FusionQuery,
+    MatchValue,
+    Prefetch,
+)
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from src.okf.loader import load_authorized_okf_docs
-from src.rag.store import COLLECTION_NAME, PROJECT_ROOT, embed_texts, get_qdrant
+from src.rag.sparse import query_sparse_vector
+from src.rag.store import (
+    COLLECTION_NAME,
+    DENSE_VECTOR,
+    PROJECT_ROOT,
+    SPARSE_VECTOR,
+    embed_texts,
+    get_qdrant,
+)
 
 load_dotenv()
 
@@ -40,19 +55,32 @@ FALLBACK_MODELS = [
 ]
 
 
-def retrieve_rag_context(question: str, user_role: str, top_k: int = 3) -> List[Tuple[str, str]]:
-    """Queries Qdrant with hard RBAC metadata filtering applied before similarity search."""
+def retrieve_rag_context(
+    question: str, user_role: str, top_k: int = 3, prefetch_k: int = 20
+) -> List[Tuple[str, str]]:
+    """Hybrid retrieval: dense (Gemini) + sparse (BM25) search, merged with
+    Reciprocal Rank Fusion. The RBAC filter is applied inside BOTH prefetch
+    branches, so restricted chunks are never candidates for either search."""
     qdrant = get_qdrant()
     if not qdrant.collection_exists(COLLECTION_NAME):
         return []
-    query_vector = embed_texts([question], task_type="RETRIEVAL_QUERY")[0]
     rbac_filter = Filter(
         must=[FieldCondition(key="allowed_roles", match=MatchValue(value=user_role))]
     )
+    dense_query = embed_texts([question], task_type="RETRIEVAL_QUERY")[0]
     results = qdrant.query_points(
         collection_name=COLLECTION_NAME,
-        query=query_vector,
-        query_filter=rbac_filter,
+        prefetch=[
+            Prefetch(query=dense_query, using=DENSE_VECTOR, filter=rbac_filter, limit=prefetch_k),
+            Prefetch(
+                query=query_sparse_vector(question),
+                using=SPARSE_VECTOR,
+                filter=rbac_filter,
+                limit=prefetch_k,
+            ),
+        ],
+        query=FusionQuery(fusion=Fusion.RRF),
+        query_filter=rbac_filter,  # defence in depth on the fused result
         limit=top_k,
         with_payload=True,
     )

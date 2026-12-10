@@ -6,10 +6,24 @@ from typing import List
 
 import pymupdf
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, PointStruct, VectorParams
+from qdrant_client.models import (
+    Distance,
+    Modifier,
+    PointStruct,
+    SparseVectorParams,
+    VectorParams,
+)
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from src.rag.store import COLLECTION_NAME, PROJECT_ROOT, embed_texts, get_qdrant
+from src.rag.sparse import document_sparse_vector
+from src.rag.store import (
+    COLLECTION_NAME,
+    DENSE_VECTOR,
+    PROJECT_ROOT,
+    SPARSE_VECTOR,
+    embed_texts,
+    get_qdrant,
+)
 
 # Maps each subfolder to its Department and RBAC allowed_roles
 FOLDER_RBAC_CONFIG = {
@@ -56,7 +70,8 @@ def ensure_collection(qdrant: QdrantClient, vector_size: int):
     if not qdrant.collection_exists(COLLECTION_NAME):
         qdrant.create_collection(
             collection_name=COLLECTION_NAME,
-            vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+            vectors_config={DENSE_VECTOR: VectorParams(size=vector_size, distance=Distance.COSINE)},
+            sparse_vectors_config={SPARSE_VECTOR: SparseVectorParams(modifier=Modifier.IDF)},
         )
 
 
@@ -79,7 +94,7 @@ def ingest_pdf(
     points = [
         PointStruct(
             id=str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{department}_{pdf_path.name}_{idx}")),
-            vector=vec,
+            vector={DENSE_VECTOR: vec, SPARSE_VECTOR: document_sparse_vector(chunk)},
             payload={
                 "text": chunk,
                 "source_file": pdf_path.name,

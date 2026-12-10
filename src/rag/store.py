@@ -15,6 +15,8 @@ load_dotenv()
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 QDRANT_PATH = PROJECT_ROOT / "data" / "qdrant_db"
 COLLECTION_NAME = "enterprise_docs"
+DENSE_VECTOR = "dense"
+SPARSE_VECTOR = "bm25"
 EMBED_MODEL = "gemini-embedding-001"
 
 
