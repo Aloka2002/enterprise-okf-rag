@@ -1,18 +1,15 @@
-﻿import os
+import sys
 import time
 import uuid
 from pathlib import Path
 from typing import List
+
 import pymupdf
-from dotenv import load_dotenv
-from google import genai
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams, PointStruct
+from qdrant_client.models import Distance, PointStruct, VectorParams
 
-load_dotenv()
-
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-COLLECTION_NAME = "enterprise_docs"
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from src.rag.store import COLLECTION_NAME, PROJECT_ROOT, embed_texts, get_qdrant
 
 # Maps each subfolder to its Department and RBAC allowed_roles
 FOLDER_RBAC_CONFIG = {
@@ -40,8 +37,7 @@ def chunk_text(text: str, chunk_size: int = 1200, overlap: int = 150) -> List[st
     chunks = []
     start = 0
     while start < len(text):
-        end = start + chunk_size
-        chunks.append(text[start:end])
+        chunks.append(text[start : start + chunk_size])
         start += chunk_size - overlap
     return chunks
 
@@ -50,20 +46,14 @@ def get_embeddings_batch(texts: List[str], batch_size: int = 20) -> List[List[fl
     """Embeds chunks in batches to stay fast and avoid free-tier rate limits."""
     all_vectors: List[List[float]] = []
     for i in range(0, len(texts), batch_size):
-        batch = texts[i : i + batch_size]
-        response = client.models.embed_content(
-            model="gemini-embedding-001",
-            contents=batch,
-        )
-        all_vectors.extend(emb.values for emb in response.embeddings)
+        all_vectors.extend(embed_texts(texts[i : i + batch_size], task_type="RETRIEVAL_DOCUMENT"))
         if i + batch_size < len(texts):
             time.sleep(1)  # Gentle pause between batches
     return all_vectors
 
 
 def ensure_collection(qdrant: QdrantClient, vector_size: int):
-    existing = [c.name for c in qdrant.get_collections().collections]
-    if COLLECTION_NAME not in existing:
+    if not qdrant.collection_exists(COLLECTION_NAME):
         qdrant.create_collection(
             collection_name=COLLECTION_NAME,
             vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
@@ -106,24 +96,20 @@ def ingest_pdf(
     return len(points)
 
 
-def ingest_all(base_dir: str = "data/raw_pdfs", max_pages: int = 15):
-    qdrant = QdrantClient(path="data/qdrant_db")
-    try:
-        root = Path(base_dir)
-        for folder_name, cfg in FOLDER_RBAC_CONFIG.items():
-            folder_path = root / folder_name
-            if not folder_path.exists():
-                continue
-            for pdf_file in sorted(folder_path.glob("*.pdf")):
-                ingest_pdf(
-                    qdrant=qdrant,
-                    pdf_path=pdf_file,
-                    department=cfg["department"],
-                    allowed_roles=cfg["allowed_roles"],
-                    max_pages=max_pages,
-                )
-    finally:
-        qdrant.close()
+def ingest_all(base_dir: Path = PROJECT_ROOT / "data" / "raw_pdfs", max_pages: int = 15):
+    qdrant = get_qdrant()
+    for folder_name, cfg in FOLDER_RBAC_CONFIG.items():
+        folder_path = Path(base_dir) / folder_name
+        if not folder_path.exists():
+            continue
+        for pdf_file in sorted(folder_path.glob("*.pdf")):
+            ingest_pdf(
+                qdrant=qdrant,
+                pdf_path=pdf_file,
+                department=cfg["department"],
+                allowed_roles=cfg["allowed_roles"],
+                max_pages=max_pages,
+            )
 
 
 if __name__ == "__main__":
