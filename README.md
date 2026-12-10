@@ -1,30 +1,3 @@
-﻿# 🛡️ Enterprise Permission-Aware OKF + RAG Assistant
-
-A secure, hybrid enterprise AI assistant built for **NorthSea Energy Ltd.** that combines **deterministic Policy-as-Code (OKF)** with **vector-based RAG (Qdrant)** under strict **Role-Based Access Control (RBAC)**.
-
-Designed to solve two core enterprise AI challenges:
-1. **Zero Cross-Department Data Leakage:** Enforces hard RBAC pre-filtering at both the policy loader and vector database layers before any context reaches the LLM.
-2. **Governance & Freshness:** Automatically rejects unverified or expired (stale) corporate policies using Pydantic schema validation.
-
----
-
-## 🏗️ System Architecture
-
-```mermaid
-flowchart TD
-    User([User Query + Role]) --> Router[Hybrid Query Router]
-    
-    Router --> OKF[OKF Policy Loader<br/>YAML/Markdown + Pydantic]
-    Router --> Qdrant[(Qdrant Vector DB<br/>Hard RBAC Pre-Filter)]
-    
-    OKF -->|Verified, Fresh & Role-Authorized| Context[Grounded Prompt Context]
-    Qdrant -->|Top-K Authorized Chunks| Context
-    
-    Context --> LLM[Gemini Flash Engine<br/>Fail-Fast Multi-Model Fallback]
-    LLM --> Response([Cited, Role-Scoped Response])
-
-
-@'
 # 🛡️ Enterprise Permission-Aware OKF + RAG Assistant
 
 A secure, hybrid enterprise AI assistant built for **NorthSea Energy Ltd.** that combines **deterministic Policy-as-Code (OKF)** with **vector-based RAG (Qdrant)** under strict **Role-Based Access Control (RBAC)**.
@@ -49,6 +22,7 @@ flowchart TD
     
     Context --> LLM[Gemini Flash Engine<br/>Fail-Fast Multi-Model Fallback]
     LLM --> Response([Cited, Role-Scoped Response])
+
 ```
 
 ---
@@ -78,7 +52,7 @@ flowchart TD
 
 ### 1. Clone & Setup Environment
 ```bash
-git clone [https://github.com/](https://github.com/)<your-username>/enterprise-okf-rag.git
+git clone https://github.com/Aloka2002/enterprise-okf-rag.git
 cd enterprise-okf-rag
 python -m venv .venv
 # Windows: .venv\Scripts\activate | macOS/Linux: source .venv/bin/activate

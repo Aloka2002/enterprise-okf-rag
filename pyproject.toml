@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = [
+    "integration: needs GEMINI_API_KEY and an ingested Qdrant database",
+]

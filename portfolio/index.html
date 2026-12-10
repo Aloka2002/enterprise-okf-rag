@@ -1,0 +1,540 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alok Shivappa Hallemmanavar — Data & AI Systems Engineer</title>
+  <meta name="description" content="Portfolio of Alok Shivappa Hallemmanavar — MSc Data Science (University of Aberdeen), Databricks Certified Data Engineer Associate, builder of Enterprise OKF-RAG." />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-elevated: #121826;
+      --bg-card: #161e2e;
+      --border: #243047;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; }
+    .nav-links a { color: var(--text-muted); font-size: 0.92rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .theme-btn {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    .hero { padding: 84px 0 64px; border-bottom: 1px solid var(--border); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .badge.green { background: var(--green-soft); color: var(--green); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 18px; max-width: 860px; }
+    .gradient-text { background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-sub { font-size: 1.1rem; color: var(--text-muted); max-width: 740px; margin-bottom: 30px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 42px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px;
+      font-weight: 600; font-size: 0.94rem; cursor: pointer; border: 1px solid transparent; transition: transform 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #ffffff; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25); }
+    .btn-secondary { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .metrics-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .metric-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+    .metric-value { font-size: 1.45rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .metric-label { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+
+    section { padding: 72px 0; border-bottom: 1px solid var(--border); }
+    .section-kicker { font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 8px; }
+    .section-title { font-size: clamp(1.65rem, 3vw, 2.25rem); letter-spacing: -0.025em; margin-bottom: 14px; }
+    .section-desc { color: var(--text-muted); max-width: 720px; margin-bottom: 34px; }
+
+    .flagship-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: start; }
+    @media (max-width: 900px) { .flagship-grid { grid-template-columns: 1fr; } }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
+    .arch-list { list-style: none; display: grid; gap: 14px; margin: 18px 0 22px; }
+    .arch-list li { padding-left: 16px; border-left: 3px solid var(--accent); font-size: 0.94rem; }
+    .arch-list strong { color: var(--text); }
+    .arch-list span { color: var(--text-muted); display: block; margin-top: 2px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-family: var(--font-mono); font-size: 0.76rem; padding: 4px 10px; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted); }
+
+    .sim-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .sim-title { font-weight: 700; font-size: 1rem; }
+    .role-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .role-pill { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted); font-family: var(--font-mono); font-size: 0.78rem; cursor: pointer; }
+    .role-pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+    .sim-query { font-family: var(--font-mono); font-size: 0.8rem; background: var(--bg); border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; color: var(--text-muted); margin-bottom: 14px; }
+    .sim-results { display: grid; gap: 10px; }
+    .doc-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elevated); font-size: 0.86rem; }
+    .doc-row.blocked { opacity: 0.55; border-style: dashed; }
+    .doc-meta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); }
+    .status-pill { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .status-allowed { background: var(--green-soft); color: var(--green); }
+    .status-blocked { background: var(--red-soft); color: var(--red); }
+    .sim-footer { margin-top: 14px; font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+    .filter-btn { padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .filter-btn.active, .filter-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+    .project-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, border-color 0.2s; }
+    .project-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .project-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .project-date { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); white-space: nowrap; }
+    .project-card h3 { font-size: 1.12rem; margin-bottom: 6px; }
+    .project-org { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px; }
+    .project-card p { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 18px; }
+
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .skill-group { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .skill-group h3 { font-size: 1rem; margin-bottom: 14px; color: var(--text); }
+
+    .timeline { display: grid; gap: 18px; }
+    .timeline-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    @media (max-width: 680px) { .timeline-item { grid-template-columns: 1fr; } }
+    .timeline-item h3 { font-size: 1.08rem; }
+    .timeline-org { color: var(--accent); font-weight: 600; font-size: 0.92rem; margin-top: 2px; }
+    .timeline-date { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+    .timeline-desc { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.93rem; margin-top: 6px; }
+
+    .contact-box {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--bg-card)), var(--bg-card));
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 36px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;
+    }
+    footer { padding: 32px 0; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--text); color: var(--bg);
+      padding: 10px 18px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.25s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 720px) { .nav-links { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand"><span class="brand-dot"></span>Alok S. Hallemmanavar</a>
+      <ul class="nav-links">
+        <li><a href="#flagship">OKF-RAG</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#credentials">Credentials</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☀️ Light</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="badge-row">
+          <span class="badge green">● Open to UK Data & AI Engineering Roles</span>
+          <span class="badge">Aberdeen, UK · Full UK Driving Licence</span>
+          <span class="badge">Databricks Certified Data Engineer Associate</span>
+        </div>
+        <h1>Building <span class="gradient-text">Governed AI Systems</span> & Scalable Cloud Data Pipelines.</h1>
+        <p class="hero-sub">
+          MSc Data Science graduate (University of Aberdeen) and BTech Computer Science engineer specializing in
+          <strong>Organizational Knowledge Fabrics (OKF-RAG)</strong>, Microsoft Azure & Databricks Lakehouse pipelines,
+          hybrid vector retrieval, and production-grade data governance.
+        </p>
+        <div class="cta-row">
+          <a href="#flagship" class="btn btn-primary">Explore OKF-RAG Architecture ↓</a>
+          <a href="https://credentials.databricks.com/bdc6ef94-d1ad-4d7e-ab68-73d6f8877ea6#acc.dmWIuM6T" target="_blank" rel="noopener" class="btn btn-secondary">Verify Databricks Cert ↗</a>
+          <button class="btn btn-secondary" id="copyEmailHero">Copy Email</button>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <div class="metric-value">100% Score</div>
+            <div class="metric-label">Databricks Ingestion, CI/CD & Intelligence Platform</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">0% RBAC Leakage</div>
+            <div class="metric-label">Pre-filtered vector governance in Enterprise OKF-RAG</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">Dense + BM25 RRF</div>
+            <div class="metric-label">Qdrant Cloud hybrid search with 3072-dim Gemini vectors</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">MSc + BTech</div>
+            <div class="metric-label">University of Aberdeen & Presidency University</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flagship">
+      <div class="container">
+        <div class="section-kicker">Flagship Architecture · 2026</div>
+        <h2 class="section-title">Enterprise OKF-RAG (Organizational Knowledge Fabric)</h2>
+        <p class="section-desc">
+          A cloud-hosted, governance-first retrieval layer that unifies siloed enterprise sources (Confluence, Slack, Gmail)
+          into a single hybrid-indexed knowledge fabric with strict role-based access control enforced before LLM generation.
+        </p>
+
+        <div class="flagship-grid">
+          <div class="card">
+            <h3>System Architecture & Engineering Decisions</h3>
+            <ul class="arch-list">
+              <li>
+                <strong>Cross-Silo Knowledge Unification (OKF Schema)</strong>
+                <span>Normalizes heterogeneous Confluence, Slack, and Gmail records into a unified payload schema (<code>doc_id</code>, <code>source_type</code>, <code>allowed_roles</code>, <code>text</code>).</span>
+              </li>
+              <li>
+                <strong>Hybrid Retrieval (Gemini Dense + Server-Side BM25)</strong>
+                <span>Combines 3072-dim <code>gemini-embedding-001</code> semantic vectors with Qdrant Cloud native BM25 sparse vectors fused via Reciprocal Rank Fusion (RRF).</span>
+              </li>
+              <li>
+                <strong>Index-Level RBAC Pre-Filtering</strong>
+                <span>Applies keyword payload indexes on <code>allowed_roles</code> directly inside both Qdrant prefetch branches so restricted documents never enter the candidate pool.</span>
+              </li>
+              <li>
+                <strong>Resumable, Idempotent Ingestion Pipeline</strong>
+                <span>Uses SHA-256 content hashing + deterministic UUIDv5 IDs and direct Parquet shard streaming (<code>EnterpriseRAG-Bench</code>) to prevent duplicate embedding costs.</span>
+              </li>
+              <li>
+                <strong>Automated Quantitative Benchmarking</strong>
+                <span>Evaluation harness tracking Retrieval <strong>Recall@5</strong>, <strong>p95 Latency</strong>, and <strong>RBAC Leakage Rate (Target: 0)</strong> across multi-role queries.</span>
+              </li>
+            </ul>
+            <div class="tags">
+              <span class="tag">Qdrant Cloud</span>
+              <span class="tag">Google Gemini API</span>
+              <span class="tag">BM25 + RRF</span>
+              <span class="tag">RBAC Pre-Filtering</span>
+              <span class="tag">PyArrow / Parquet</span>
+              <span class="tag">SHA-256 Idempotency</span>
+              <span class="tag">Python</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sim-header">
+              <div class="sim-title">Interactive OKF-RAG RBAC Simulator</div>
+              <span class="tag">Live Filter Demo</span>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+              Select a user role to see how Qdrant pre-filtering enforces permissions across enterprise silos before RRF fusion:
+            </p>
+            <div class="role-pills" id="rolePills">
+              <button class="role-pill active" data-role="employee">employee</button>
+              <button class="role-pill" data-role="analyst">analyst</button>
+              <button class="role-pill" data-role="hr_manager">hr_manager</button>
+              <button class="role-pill" data-role="legal">legal</button>
+              <button class="role-pill" data-role="executive">executive</button>
+            </div>
+            <div class="sim-query">QUERY: "Q3 acquisition retention policy & engineering handover"</div>
+            <div class="sim-results" id="simResults"></div>
+            <div class="sim-footer">
+              <span id="simCount"></span>
+              <span style="color: var(--green); font-weight: 600;">RBAC Leaks: 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="container">
+        <div class="section-kicker">Selected Work</div>
+        <h2 class="section-title">Engineering & Data Science Projects</h2>
+        <p class="section-desc">End-to-end pipelines, machine learning systems, and full-stack platforms built across academic research and independent engineering.</p>
+
+        <div class="filter-bar" id="projectFilters">
+          <button class="filter-btn active" data-filter="all">All Projects</button>
+          <button class="filter-btn" data-filter="data">Data Engineering</button>
+          <button class="filter-btn" data-filter="ml">ML & Scientific</button>
+          <button class="filter-btn" data-filter="web">Full-Stack & SQL</button>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid">
+          <article class="project-card" data-category="ml data">
+            <div>
+              <div class="project-top"><h3>Waves in Martian Atmosphere</h3><span class="project-date">Jan – May 2026</span></div>
+              <div class="project-org">University of Aberdeen · MSc Research Project</div>
+              <p>Built a Python data-processing pipeline to extract, clean, and model Martian atmospheric wave data. Applied advanced signal processing techniques to characterize fluctuations across large, noisy planetary datasets.</p>
+            </div>
+            <div class="tags"><span class="tag">Python</span><span class="tag">Signal Processing</span><span class="tag">Astropy</span><span class="tag">NumPy / Pandas</span></div>
+          </article>
+
+          <article class="project-card" data-category="data">
+            <div>
+              <div class="project-top"><h3>Automated Data Collection & ETL Pipeline</h3><span class="project-date">2026</span></div>
+              <div class="project-org">Personal Data Engineering Project</div>
+              <p>Replaced a repetitive manual data-collection workflow with a Python automation and ETL pipeline under Git version control, transforming and loading structured records reliably into a relational database.</p>
+            </div>
+            <div class="tags"><span class="tag">Python</span><span class="tag">ETL / ELT</span><span class="tag">SQL</span><span class="tag">Git</span></div>
+          </article>
+
+          <article class="project-card" data-category="ml">
+            <div>
+              <div class="project-top"><h3>Credit Card Fraud Detection</h3><span class="project-date">Sep – Nov 2025</span></div>
+              <div class="project-org">Personal ML Project</div>
+              <p>Engineered a fraud classification model combining SMOTE oversampling with Random Forest to handle severe class imbalance, optimizing precision-recall trade-offs over raw accuracy to minimize costly false positives.</p>
+            </div>
+            <div class="tags"><span class="tag">Scikit-learn</span><span class="tag">SMOTE</span><span class="tag">Random Forest</span><span class="tag">Precision-Recall</span></div>
+          </article>
+
+          <article class="project-card" data-category="web">
+            <div>
+              <div class="project-top"><h3>E-Commerce Platform Development</h3><span class="project-date">May – Aug 2025</span></div>
+              <div class="project-org">Richland Seeds</div>
+              <p>Designed and built a full-stack e-commerce web platform for an extensive agricultural seed catalogue, improving site navigation, product discovery, and the end-to-end customer purchase journey.</p>
+            </div>
+            <div class="tags"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript</span><span class="tag">UX Optimization</span></div>
+          </article>
+
+          <article class="project-card" data-category="web data">
+            <div>
+              <div class="project-top"><h3>Employee Trainee Management System</h3><span class="project-date">Jan – Jun 2024</span></div>
+              <div class="project-org">Presidency University</div>
+              <p>Built a SQL-backed platform replacing manual spreadsheets to track employee certifications, course progress, and compliance schedules—centralizing records to improve reporting accuracy and cut admin overhead.</p>
+            </div>
+            <div class="tags"><span class="tag">PostgreSQL / MySQL</span><span class="tag">Schema Design</span><span class="tag">SQL Reporting</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="container">
+        <div class="section-kicker">Technical Stack</div>
+        <h2 class="section-title">Core Capabilities</h2>
+        <div class="skills-grid">
+          <div class="skill-group">
+            <h3>Cloud & Data Engineering</h3>
+            <div class="tags">
+              <span class="tag">Azure Data Factory</span><span class="tag">Databricks Lakehouse</span><span class="tag">Delta Lake</span>
+              <span class="tag">Medallion Architecture</span><span class="tag">Unity Catalog</span><span class="tag">Apache Spark / PySpark</span>
+              <span class="tag">Spark SQL</span><span class="tag">Structured Streaming</span><span class="tag">Lakeflow / Workflows</span>
+              <span class="tag">Azure Key Vault</span><span class="tag">AWS (Lambda, EC2, S3)</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <h3>AI, LLMs & Vector Retrieval</h3>
+            <div class="tags">
+              <span class="tag">OKF-RAG</span><span class="tag">Qdrant Cloud</span><span class="tag">Hybrid Search (BM25 + RRF)</span>
+              <span class="tag">Gemini Pro / Embeddings</span><span class="tag">OpenAI GPT-4o</span><span class="tag">Azure OpenAI</span>
+              <span class="tag">LangChain</span><span class="tag">LlamaIndex</span><span class="tag">LangGraph / AutoGen</span><span class="tag">Chroma DB / FAISS</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <h3>Machine Learning & Deep Learning</h3>
+            <div class="tags">
+              <span class="tag">PyTorch</span><span class="tag">TensorFlow</span><span class="tag">Scikit-learn</span>
+              <span class="tag">CNNs & RNNs</span><span class="tag">Random Forest</span><span class="tag">SMOTE / Imbalanced-learn</span>
+              <span class="tag">K-Means / DBSCAN</span><span class="tag">OpenCV</span><span class="tag">MLOps</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <h3>Languages & Software Engineering</h3>
+            <div class="tags">
+              <span class="tag">Python</span><span class="tag">SQL</span><span class="tag">JavaScript</span>
+              <span class="tag">Java</span><span class="tag">C / C++</span><span class="tag">PostgreSQL / MySQL</span>
+              <span class="tag">Flask / Django REST</span><span class="tag">Git / GitLab CI/CD</span><span class="tag">PyArrow / Pandas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="credentials">
+      <div class="container">
+        <div class="section-kicker">Background</div>
+        <h2 class="section-title">Certification, Experience & Education</h2>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div><h3>Databricks Certified Data Engineer Associate</h3><div class="timeline-org">Databricks · Verified Credential</div></div>
+            <div class="timeline-date">May 2026</div>
+            <p class="timeline-desc">Scored <strong>100%</strong> in Data Ingestion & Development, CI/CD Implementation, and Databricks Intelligence Platform. Covered Lakeflow Jobs orchestration and Unity Catalog data governance. <a href="https://credentials.databricks.com/bdc6ef94-d1ad-4d7e-ab68-73d6f8877ea6#acc.dmWIuM6T" target="_blank" rel="noopener">View official credential ↗</a></p>
+          </div>
+          <div class="timeline-item">
+            <div><h3>MSc Data Science</h3><div class="timeline-org">University of Aberdeen, Scotland, UK</div></div>
+            <div class="timeline-date">2025 – 2026</div>
+            <p class="timeline-desc">Postgraduate specialization in statistical modeling, machine learning, data engineering pipelines, and scientific signal processing.</p>
+          </div>
+          <div class="timeline-item">
+            <div><h3>Machine Learning Intern</h3><div class="timeline-org">Rinex Technologies</div></div>
+            <div class="timeline-date">Sep 2021 – Nov 2021</div>
+            <p class="timeline-desc">Built end-to-end machine learning pipelines using MLOps practices and deep learning architectures, automating feature extraction and classification to accelerate data-driven business decisions.</p>
+          </div>
+          <div class="timeline-item">
+            <div><h3>BTech Computer Science and Engineering</h3><div class="timeline-org">Presidency University, Bangalore</div></div>
+            <div class="timeline-date">2020 – 2024</div>
+            <p class="timeline-desc">Core computer science foundation in algorithms, relational database systems, software engineering, and distributed computing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" style="border-bottom: none;">
+      <div class="container">
+        <div class="contact-box">
+          <div>
+            <div class="section-kicker">Let's Connect</div>
+            <h2 class="section-title" style="margin-bottom: 8px;">Ready for UK Data & AI Engineering Roles</h2>
+            <p style="color: var(--text-muted); max-width: 560px;">
+              Based in Aberdeen, UK (Full UK driving licence · open to relocation, hybrid, or remote across the UK).
+              Reach out for Data Engineering, AI Engineering, or Databricks / RAG architecture roles.
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+            <a href="mailto:alokshallemmanavar@gmail.com" class="btn btn-primary">Email Me</a>
+            <button class="btn btn-secondary" id="copyEmailFooter">Copy Email Address</button>
+            <a href="tel:+447554467203" class="btn btn-secondary">+44 75544 67203</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 Alok Shivappa Hallemmanavar · Built with semantic HTML, CSS & vanilla JS · Hosted on GitHub Pages</div>
+  </footer>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    const themeBtn = document.getElementById("themeToggle");
+    const root = document.documentElement;
+    themeBtn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    });
+
+    const toast = document.getElementById("toast");
+    function copyEmail() {
+      navigator.clipboard.writeText("alokshallemmanavar@gmail.com").then(() => {
+        toast.textContent = "Copied: alokshallemmanavar@gmail.com";
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2400);
+      });
+    }
+    document.getElementById("copyEmailHero").addEventListener("click", copyEmail);
+    document.getElementById("copyEmailFooter").addEventListener("click", copyEmail);
+
+    const mockDocs = [
+      { title: "Engineering Handover Runbook v4.2", source: "confluence", rrf: "0.94", roles: ["employee", "analyst", "legal", "hr_manager", "executive"] },
+      { title: "#eng-platform: Q3 Migration Checklist", source: "slack", rrf: "0.89", roles: ["employee", "analyst", "executive"] },
+      { title: "Re: Retention Bonus Bands & HR Sign-Off", source: "gmail", rrf: "0.92", roles: ["hr_manager", "legal", "executive"] },
+      { title: "Confidential: M&A Legal Indemnity Clause", source: "gmail", rrf: "0.87", roles: ["hr_manager", "legal", "executive"] }
+    ];
+
+    const simResults = document.getElementById("simResults");
+    const simCount = document.getElementById("simCount");
+    const rolePills = document.querySelectorAll(".role-pill");
+
+    function renderSim(role) {
+      let allowedCount = 0;
+      simResults.innerHTML = mockDocs.map(doc => {
+        const allowed = doc.roles.includes(role);
+        if (allowed) allowedCount++;
+        return `
+          <div class="doc-row ${allowed ? "" : "blocked"}">
+            <div>
+              <div style="font-weight: 600;">${doc.title}</div>
+              <div class="doc-meta">source_type="${doc.source}" · RRF Score: ${doc.rrf}</div>
+            </div>
+            <span class="status-pill ${allowed ? "status-allowed" : "status-blocked"}">
+              ${allowed ? "ALLOWED" : "PRE-FILTERED"}
+            </span>
+          </div>
+        `;
+      }).join("");
+      simCount.textContent = `Role "${role}": ${allowedCount}/${mockDocs.length} chunks passed Qdrant pre-filter`;
+    }
+
+    rolePills.forEach(btn => {
+      btn.addEventListener("click", () => {
+        rolePills.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderSim(btn.dataset.role);
+      });
+    });
+    renderSim("employee");
+
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const projectCards = document.querySelectorAll(".project-card");
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.filter;
+        projectCards.forEach(card => {
+          const cats = card.dataset.category.split(" ");
+          card.style.display = (filter === "all" || cats.includes(filter)) ? "flex" : "none";
+        });
+      });
+    });
+  </script>
+</body>
+</html>

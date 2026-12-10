@@ -109,3 +109,16 @@ def test_rag_executive_sees_both_departments():
 
     assert any(src in {"sse_annual_report_2026.pdf", "sample_report.pdf"} for src, _ in finance_hits)
     assert any(src == "turbine_supply_agreement.pdf" for src, _ in legal_hits)
+
+
+def test_okf_skips_malformed_files(tmp_path: Path):
+    (tmp_path / "no_frontmatter.md").write_text("Just text.", encoding="utf-8")
+    (tmp_path / "bad_yaml.md").write_text("---\ntitle: [unclosed\n---\nBody", encoding="utf-8")
+    (tmp_path / "missing_fields.md").write_text("---\ntitle: No roles\n---\nBody", encoding="utf-8")
+    (tmp_path / "good.md").write_text(
+        "---\ntype: policy\nid: POL-OK-001\ntitle: Good\nverified: true\n"
+        "last_reviewed: 2026-11-01\nstale_after: 2099-01-01\nallowed_roles: [\"employee\"]\n---\nOK.",
+        encoding="utf-8",
+    )
+    docs = load_authorized_okf_docs(str(tmp_path), user_role="employee")
+    assert [d.id for d in docs] == ["POL-OK-001"]
