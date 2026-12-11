@@ -55,9 +55,9 @@ FALLBACK_MODELS = [
 ]
 
 
-def retrieve_rag_context(
+def retrieve_points(
     question: str, user_role: str, top_k: int = 3, prefetch_k: int = 20
-) -> List[Tuple[str, str]]:
+) -> List[dict]:
     """Hybrid retrieval: dense (Gemini) + sparse (BM25) search, merged with
     Reciprocal Rank Fusion. The RBAC filter is applied inside BOTH prefetch
     branches, so restricted chunks are never candidates for either search."""
@@ -84,7 +84,12 @@ def retrieve_rag_context(
         limit=top_k,
         with_payload=True,
     )
-    return [(pt.payload["source_file"], pt.payload["text"]) for pt in results.points]
+    return [pt.payload for pt in results.points]
+
+
+def retrieve_rag_context(question: str, user_role: str, top_k: int = 3) -> List[Tuple[str, str]]:
+    """(source_file, text) pairs for the prompt."""
+    return [(p["source_file"], p["text"]) for p in retrieve_points(question, user_role, top_k)]
 
 
 def generate_with_fallback(prompt: str) -> str:
