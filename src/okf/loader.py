@@ -1,8 +1,12 @@
-﻿from datetime import date
+import logging
+from datetime import date
 from pathlib import Path
 from typing import List, Optional
+
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
+
+logger = logging.getLogger(__name__)
 
 
 class OKFDocument(BaseModel):
@@ -33,8 +37,10 @@ def parse_okf_file(file_path: Path) -> OKFDocument:
         raise ValueError(f"Malformed YAML frontmatter in {file_path}")
 
     metadata = yaml.safe_load(parts[1])
-    body = parts[2].strip()
+    if not isinstance(metadata, dict):
+        raise ValueError(f"YAML frontmatter is not a mapping in {file_path}")
 
+    body = parts[2].strip()
     return OKFDocument(**metadata, content=body, file_path=str(file_path))
 
 
@@ -44,11 +50,17 @@ def load_authorized_okf_docs(
     require_verified: bool = True,
     require_fresh: bool = True,
 ) -> List[OKFDocument]:
+    """Return policies this role may see. Invalid files are skipped and logged,
+    so one broken policy never takes down the whole assistant (fail closed)."""
     authorized_docs: List[OKFDocument] = []
     root = Path(bundle_dir)
 
-    for md_file in root.rglob("*.md"):
-        doc = parse_okf_file(md_file)
+    for md_file in sorted(root.rglob("*.md")):
+        try:
+            doc = parse_okf_file(md_file)
+        except (ValueError, yaml.YAMLError, ValidationError) as e:
+            logger.warning("Skipping invalid OKF file %s: %s", md_file, e)
+            continue
         if require_verified and not doc.verified:
             continue
         if require_fresh and not doc.is_fresh():

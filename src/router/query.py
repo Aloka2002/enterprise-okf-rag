@@ -1,28 +1,50 @@
-﻿import os
+import os
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import List, Tuple
+
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from google.genai.errors import APIError
-from qdrant_client import QdrantClient
-from qdrant_client.models import Filter, FieldCondition, MatchValue
+from qdrant_client.models import (
+    FieldCondition,
+    Filter,
+    Fusion,
+    FusionQuery,
+    MatchValue,
+    Prefetch,
+)
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from src.okf.loader import load_authorized_okf_docs
+from src.rag.sparse import query_sparse_vector
+from src.rag.store import (
+    COLLECTION_NAME,
+    DENSE_VECTOR,
+    PROJECT_ROOT,
+    SPARSE_VECTOR,
+    embed_texts,
+    get_qdrant,
+)
 
 load_dotenv()
 
-# Fail fast (1 attempt, 15s timeout) so fallback switches models immediately
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY"),
-    http_options=types.HttpOptions(
-        retry_options=types.HttpRetryOptions(attempts=1),
-        timeout=15 * 1000,
-    ),
-)
-COLLECTION_NAME = "enterprise_docs"
+OKF_BUNDLE = PROJECT_ROOT / "okf_bundle"
+
+
+@lru_cache(maxsize=1)
+def get_llm_client() -> genai.Client:
+    """Fail fast (1 attempt, 15s timeout) so fallback switches models immediately.
+    Created on first use, so importing this module never needs the API key."""
+    return genai.Client(
+        api_key=os.getenv("GEMINI_API_KEY"),
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(attempts=1),
+            timeout=15 * 1000,
+        ),
+    )
+
 
 FALLBACK_MODELS = [
     "gemini-3.5-flash-lite",
@@ -33,40 +55,41 @@ FALLBACK_MODELS = [
 ]
 
 
-def get_query_embedding(text: str) -> List[float]:
-    response = client.models.embed_content(
-        model="gemini-embedding-001",
-        contents=text,
+def retrieve_points(
+    question: str, user_role: str, top_k: int = 3, prefetch_k: int = 20
+) -> List[dict]:
+    """Hybrid retrieval: dense (Gemini) + sparse (BM25) search, merged with
+    Reciprocal Rank Fusion. The RBAC filter is applied inside BOTH prefetch
+    branches, so restricted chunks are never candidates for either search."""
+    qdrant = get_qdrant()
+    if not qdrant.collection_exists(COLLECTION_NAME):
+        return []
+    rbac_filter = Filter(
+        must=[FieldCondition(key="allowed_roles", match=MatchValue(value=user_role))]
     )
-    return response.embeddings[0].values
+    dense_query = embed_texts([question], task_type="RETRIEVAL_QUERY")[0]
+    results = qdrant.query_points(
+        collection_name=COLLECTION_NAME,
+        prefetch=[
+            Prefetch(query=dense_query, using=DENSE_VECTOR, filter=rbac_filter, limit=prefetch_k),
+            Prefetch(
+                query=query_sparse_vector(question),
+                using=SPARSE_VECTOR,
+                filter=rbac_filter,
+                limit=prefetch_k,
+            ),
+        ],
+        query=FusionQuery(fusion=Fusion.RRF),
+        query_filter=rbac_filter,  # defence in depth on the fused result
+        limit=top_k,
+        with_payload=True,
+    )
+    return [pt.payload for pt in results.points]
 
 
 def retrieve_rag_context(question: str, user_role: str, top_k: int = 3) -> List[Tuple[str, str]]:
-    """Queries Qdrant with hard RBAC metadata filtering."""
-    qdrant = QdrantClient(path="data/qdrant_db")
-    try:
-        query_vector = get_query_embedding(question)
-        rbac_filter = Filter(
-            must=[
-                FieldCondition(
-                    key="allowed_roles",
-                    match=MatchValue(value=user_role),
-                )
-            ]
-        )
-        results = qdrant.query_points(
-            collection_name=COLLECTION_NAME,
-            query=query_vector,
-            query_filter=rbac_filter,
-            limit=top_k,
-            with_payload=True,
-        )
-        return [
-            (pt.payload["source_file"], pt.payload["text"])
-            for pt in results.points
-        ]
-    finally:
-        qdrant.close()
+    """(source_file, text) pairs for the prompt."""
+    return [(p["source_file"], p["text"]) for p in retrieve_points(question, user_role, top_k)]
 
 
 def generate_with_fallback(prompt: str) -> str:
@@ -74,10 +97,7 @@ def generate_with_fallback(prompt: str) -> str:
     last_error = None
     for model_name in FALLBACK_MODELS:
         try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-            )
+            response = get_llm_client().models.generate_content(model=model_name, contents=prompt)
             return response.text
         except Exception as e:
             last_error = e
@@ -85,19 +105,17 @@ def generate_with_fallback(prompt: str) -> str:
     raise RuntimeError(f"All fallback models failed. Last error: {last_error}")
 
 
-def answer_query(question: str, user_role: str) -> str:
-    """Routes a query across authorized OKF policies and Qdrant RAG chunks."""
-    okf_docs = load_authorized_okf_docs("okf_bundle", user_role=user_role)
+def answer_with_sources(question: str, user_role: str) -> dict:
+    """Routes a query across authorized OKF policies and Qdrant RAG chunks.
+    Returns the answer plus the policies and documents it was grounded on."""
+    okf_docs = load_authorized_okf_docs(str(OKF_BUNDLE), user_role=user_role)
     okf_context = "\n\n".join(
         f"[OKF Policy: {doc.title} | Dept: {doc.department}]\n{doc.content}"
         for doc in okf_docs
     )
 
     rag_chunks = retrieve_rag_context(question, user_role=user_role)
-    rag_context = "\n\n".join(
-        f"[RAG Document: {src}]\n{text}"
-        for src, text in rag_chunks
-    )
+    rag_context = "\n\n".join(f"[RAG Document: {src}]\n{text}" for src, text in rag_chunks)
 
     prompt = f"""You are the NorthSea Energy Ltd. Enterprise AI Assistant.
 Answer the user's question ONLY using the authorized context below.
@@ -113,4 +131,13 @@ Always cite the source document or policy name in your answer.
 
 USER QUESTION: {question}
 """
-    return generate_with_fallback(prompt)
+    return {
+        "answer": generate_with_fallback(prompt),
+        "policies": [doc.id or doc.title for doc in okf_docs],
+        "documents": sorted({src for src, _ in rag_chunks}),
+    }
+
+
+def answer_query(question: str, user_role: str) -> str:
+    """Answer text only (used by the Streamlit app)."""
+    return answer_with_sources(question, user_role)["answer"]

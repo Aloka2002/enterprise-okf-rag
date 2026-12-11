@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import pytest
 from src.okf.loader import load_authorized_okf_docs
 from src.router.query import retrieve_rag_context
@@ -68,44 +68,53 @@ Outdated content.
     assert len(docs) == 0
 
 
+def test_okf_skips_malformed_files(tmp_path: Path):
+    (tmp_path / "no_frontmatter.md").write_text("Just text.", encoding="utf-8")
+    (tmp_path / "bad_yaml.md").write_text("---\ntitle: [unclosed\n---\nBody", encoding="utf-8")
+    (tmp_path / "missing_fields.md").write_text("---\ntitle: No roles\n---\nBody", encoding="utf-8")
+    (tmp_path / "good.md").write_text(
+        "---\ntype: policy\nid: POL-OK-001\ntitle: Good\nverified: true\n"
+        "last_reviewed: 2026-11-01\nstale_after: 2099-01-01\nallowed_roles: [\"employee\"]\n---\nOK.",
+        encoding="utf-8",
+    )
+    docs = load_authorized_okf_docs(str(tmp_path), user_role="employee")
+    assert [d.id for d in docs] == ["POL-OK-001"]
+
+
 # ---------------------------------------------------------------------------
-# 2. QDRANT RAG LAYER RBAC ISOLATION TESTS
+# 2. QDRANT RAG LAYER RBAC ISOLATION TESTS (need GEMINI_API_KEY + ingested DB)
 # ---------------------------------------------------------------------------
 
-def test_rag_employee_gets_zero_restricted_chunks():
-    finance_hits = retrieve_rag_context("SSE annual report revenue EBITDA", user_role="employee")
-    legal_hits = retrieve_rag_context("turbine supply agreement liability cap", user_role="employee")
-    assert len(finance_hits) == 0
-    assert len(legal_hits) == 0
+FINANCE_Q = "Q4 2026 total revenue EBITDA"
+LEGAL_Q = "turbine supply agreement liability cap"
+FINANCE_PDF = "sample_report.pdf"
+LEGAL_PDF = "turbine_supply_agreement.pdf"
 
 
+def sources(question, role):
+    return {src for src, _ in retrieve_rag_context(question, user_role=role)}
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("role", ["employee", "hr_manager"])
+def test_rag_roles_without_document_access_get_zero_chunks(role):
+    assert retrieve_rag_context(FINANCE_Q, user_role=role) == []
+    assert retrieve_rag_context(LEGAL_Q, user_role=role) == []
+
+
+@pytest.mark.integration
 def test_rag_analyst_sees_finance_only():
-    finance_hits = retrieve_rag_context("SSE annual report financial highlights", user_role="analyst")
-    legal_hits = retrieve_rag_context("turbine supply agreement liability cap", user_role="analyst")
-
-    finance_sources = {src for src, _ in finance_hits}
-    legal_sources = {src for src, _ in legal_hits}
-
-    assert len(finance_hits) > 0
-    assert "turbine_supply_agreement.pdf" not in finance_sources
-    assert "turbine_supply_agreement.pdf" not in legal_sources
+    assert FINANCE_PDF in sources(FINANCE_Q, "analyst")
+    assert LEGAL_PDF not in sources(FINANCE_Q, "analyst") | sources(LEGAL_Q, "analyst")
 
 
+@pytest.mark.integration
 def test_rag_legal_sees_legal_only():
-    legal_hits = retrieve_rag_context("turbine supply agreement liability cap Scotland", user_role="legal")
-    finance_hits = retrieve_rag_context("SSE annual report financial highlights", user_role="legal")
-
-    legal_sources = {src for src, _ in legal_hits}
-    finance_sources = {src for src, _ in finance_hits}
-
-    assert "turbine_supply_agreement.pdf" in legal_sources
-    assert "sse_annual_report_2026.pdf" not in legal_sources
-    assert "sse_annual_report_2026.pdf" not in finance_sources
+    assert LEGAL_PDF in sources(LEGAL_Q, "legal")
+    assert FINANCE_PDF not in sources(FINANCE_Q, "legal") | sources(LEGAL_Q, "legal")
 
 
+@pytest.mark.integration
 def test_rag_executive_sees_both_departments():
-    finance_hits = retrieve_rag_context("SSE annual report financial highlights", user_role="executive")
-    legal_hits = retrieve_rag_context("turbine supply agreement liability cap", user_role="executive")
-
-    assert any(src in {"sse_annual_report_2026.pdf", "sample_report.pdf"} for src, _ in finance_hits)
-    assert any(src == "turbine_supply_agreement.pdf" for src, _ in legal_hits)
+    assert FINANCE_PDF in sources(FINANCE_Q, "executive")
+    assert LEGAL_PDF in sources(LEGAL_Q, "executive")
