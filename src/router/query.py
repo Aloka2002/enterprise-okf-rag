@@ -105,8 +105,9 @@ def generate_with_fallback(prompt: str) -> str:
     raise RuntimeError(f"All fallback models failed. Last error: {last_error}")
 
 
-def answer_query(question: str, user_role: str) -> str:
-    """Routes a query across authorized OKF policies and Qdrant RAG chunks."""
+def answer_with_sources(question: str, user_role: str) -> dict:
+    """Routes a query across authorized OKF policies and Qdrant RAG chunks.
+    Returns the answer plus the policies and documents it was grounded on."""
     okf_docs = load_authorized_okf_docs(str(OKF_BUNDLE), user_role=user_role)
     okf_context = "\n\n".join(
         f"[OKF Policy: {doc.title} | Dept: {doc.department}]\n{doc.content}"
@@ -130,4 +131,13 @@ Always cite the source document or policy name in your answer.
 
 USER QUESTION: {question}
 """
-    return generate_with_fallback(prompt)
+    return {
+        "answer": generate_with_fallback(prompt),
+        "policies": [doc.id or doc.title for doc in okf_docs],
+        "documents": sorted({src for src, _ in rag_chunks}),
+    }
+
+
+def answer_query(question: str, user_role: str) -> str:
+    """Answer text only (used by the Streamlit app)."""
+    return answer_with_sources(question, user_role)["answer"]
